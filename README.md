@@ -16,7 +16,11 @@ A cozy little macOS to-do app with a desktop widget and a menu bar item. Needs m
    DEVELOPMENT_TEAM = ABCDE12345
    ```
 
-   To find the ID, add your Apple account in **Xcode → Settings → Accounts**. Then open **Keychain Access**, double-click your "Apple Development" certificate and copy the **Organizational Unit** value.
+   To find the ID, add your Apple account in **Xcode → Settings → Accounts**, then choose **Manage Certificates… → + → Apple Development**. Then run this and copy the 10 characters after `OU=`:
+
+   ```bash
+   security find-certificate -c "Apple Development" -p | openssl x509 -noout -subject
+   ```
 
 3. Generate the project and open it:
 
