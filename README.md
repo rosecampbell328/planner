@@ -36,16 +36,15 @@ A cozy little macOS to-do app with a desktop widget and a menu bar item. Needs m
 
 `Planner.xcodeproj` is generated, so change `project.yml` instead and run `xcodegen` again. Do the same after adding or removing files.
 
-### If signing fails
+### If something goes wrong
 
-Add the matching line to `Config/Local.xcconfig`, then build again.
-
-| Xcode complains about | Add this line |
+| Problem | Fix |
 | --- | --- |
-| The App Group `group.com.rose.planned` | `APP_GROUP_ID = $(DEVELOPMENT_TEAM).com.rose.planned` |
-| The bundle identifier not being available | `APP_BUNDLE_ID = com.yourname.planned` |
+| Xcode says the bundle identifier isn't available | Add `APP_BUNDLE_ID = com.yourname.planned` to `Config/Local.xcconfig` and build again |
+| The widget says "Couldn't load your tasks" | Check the Team ID in `Config/Local.xcconfig` and rebuild. Then run `killall PlannerWidget chronod NotificationCenter` and add the widget again |
+| Planner stops opening after about a week | Free Apple accounts sign apps for a short time. Press **⌘R** in Xcode and copy the new app to **Applications** |
 
-Changing the App Group later starts you with an empty list, because the tasks live in that group's folder.
+Tasks are saved in `~/Library/Group Containers/<Team ID>.com.rose.planned/tasks.json`. Changing your Team ID or `APP_GROUP_ID` starts a new, empty list.
 
 ## Add the widget to your desktop
 
