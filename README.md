@@ -1,4 +1,4 @@
-# Planned
+# Planner
 
 A cozy little macOS to-do app with a desktop widget and a menu bar item. Needs macOS 14 or later and Xcode 16 or later.
 
@@ -29,12 +29,12 @@ A cozy little macOS to-do app with a desktop widget and a menu bar item. Needs m
    ```
 
    ```bash
-   open Planned.xcodeproj
+   open Planner.xcodeproj
    ```
 
-4. Pick the **Planned** scheme and **My Mac**, then press **⌘R**.
+4. Pick the **Planner** scheme and **My Mac**, then press **⌘R**.
 
-`Planned.xcodeproj` is generated, so change `project.yml` instead and run `xcodegen` again. Do the same after adding or removing files.
+`Planner.xcodeproj` is generated, so change `project.yml` instead and run `xcodegen` again. Do the same after adding or removing files.
 
 ### If signing fails
 
@@ -49,9 +49,9 @@ Changing the App Group later starts you with an empty list, because the tasks li
 
 ## Add the widget to your desktop
 
-1. Run the app once so macOS notices the widget. To keep it around, copy `Planned.app` to **Applications** and open it from there.
+1. Run the app once so macOS notices the widget. To keep it around, copy `Planner.app` to **Applications** and open it from there.
 2. Right-click the desktop and choose **Edit Widgets…**
-3. Search for **Planned**, pick medium, large or extra large, and drag it to the desktop.
+3. Search for **Planner**, pick medium, large or extra large, and drag it to the desktop.
 
 If the widget looks gray when other windows are in front, set **System Settings → Desktop & Dock → Widgets → Widget style** to **Full-color**.
 

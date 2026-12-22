@@ -1,4 +1,4 @@
-name: Planned
+name: Planner
 
 options:
   bundleIdPrefix: com.rose
@@ -19,21 +19,21 @@ settings:
     GENERATE_INFOPLIST_FILE: NO
 
 targets:
-  Planned:
+  Planner:
     type: application
     platform: macOS
     sources:
       - App
       - Shared
     dependencies:
-      - target: PlannedWidget
+      - target: PlannerWidget
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
         INFOPLIST_FILE: App/Info.plist
-        CODE_SIGN_ENTITLEMENTS: App/Planned.entitlements
+        CODE_SIGN_ENTITLEMENTS: App/Planner.entitlements
 
-  PlannedWidget:
+  PlannerWidget:
     type: app-extension
     platform: macOS
     sources:
@@ -43,12 +43,12 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).widget
         INFOPLIST_FILE: Widget/Info.plist
-        CODE_SIGN_ENTITLEMENTS: Widget/PlannedWidget.entitlements
+        CODE_SIGN_ENTITLEMENTS: Widget/PlannerWidget.entitlements
 
 schemes:
-  Planned:
+  Planner:
     build:
       targets:
-        Planned: all
+        Planner: all
     run:
       config: Debug

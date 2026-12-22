@@ -42,8 +42,8 @@ struct MenuBarView: View {
             }
 
             HStack {
-                Button("Open Planned") {
-                    openWindow(id: PlannedApp.mainWindowID)
+                Button("Open Planner") {
+                    openWindow(id: PlannerApp.mainWindowID)
                     NSApp.activate()
                 }
                 Spacer()

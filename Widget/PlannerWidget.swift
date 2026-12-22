@@ -2,43 +2,43 @@ import SwiftUI
 import WidgetKit
 
 @main
-struct PlannedWidgetBundle: WidgetBundle {
+struct PlannerWidgetBundle: WidgetBundle {
     var body: some Widget {
-        PlannedWidget()
+        PlannerWidget()
     }
 }
 
-struct PlannedWidget: Widget {
+struct PlannerWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "PlannedWidget", provider: PlannedProvider()) { entry in
-            PlannedWidgetView(entry: entry)
+        StaticConfiguration(kind: "PlannerWidget", provider: PlannerProvider()) { entry in
+            PlannerWidgetView(entry: entry)
                 .containerBackground(Theme.background, for: .widget)
         }
-        .configurationDisplayName("Planned")
+        .configurationDisplayName("Planner")
         .description("Your tasks, grouped by when they're due.")
         .supportedFamilies([.systemMedium, .systemLarge, .systemExtraLarge])
     }
 }
 
-struct PlannedEntry: TimelineEntry {
+struct PlannerEntry: TimelineEntry {
     let date: Date
     /// nil when the task file couldn't be read.
     let tasks: [TodoTask]?
 }
 
-struct PlannedProvider: TimelineProvider {
-    func placeholder(in context: Context) -> PlannedEntry {
-        PlannedEntry(date: .now, tasks: Self.sampleTasks)
+struct PlannerProvider: TimelineProvider {
+    func placeholder(in context: Context) -> PlannerEntry {
+        PlannerEntry(date: .now, tasks: Self.sampleTasks)
     }
 
-    func getSnapshot(in context: Context, completion: @escaping (PlannedEntry) -> Void) {
+    func getSnapshot(in context: Context, completion: @escaping (PlannerEntry) -> Void) {
         let tasks = context.isPreview ? Self.sampleTasks : try? TaskStore.shared.load()
-        completion(PlannedEntry(date: .now, tasks: tasks))
+        completion(PlannerEntry(date: .now, tasks: tasks))
     }
 
     /// One entry for now and one for each coming midnight. Tasks are grouped relative
     /// to the entry's date, so Tomorrow becomes Today the moment the day changes.
-    func getTimeline(in context: Context, completion: @escaping (Timeline<PlannedEntry>) -> Void) {
+    func getTimeline(in context: Context, completion: @escaping (Timeline<PlannerEntry>) -> Void) {
         let now = Date.now
         let tasks = try? TaskStore.shared.load()
         let calendar = Calendar.current
@@ -46,7 +46,7 @@ struct PlannedProvider: TimelineProvider {
         let midnights = (1...3).compactMap { days in
             calendar.date(byAdding: .day, value: days, to: today).map(calendar.startOfDay(for:))
         }
-        let entries = ([now] + midnights).map { PlannedEntry(date: $0, tasks: tasks) }
+        let entries = ([now] + midnights).map { PlannerEntry(date: $0, tasks: tasks) }
         completion(Timeline(entries: entries, policy: midnights.first.map { .after($0) } ?? .atEnd))
     }
 

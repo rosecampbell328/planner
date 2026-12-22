@@ -17,8 +17,8 @@ jobs:
       - name: Build without signing
         run: >
           xcodebuild build
-          -project Planned.xcodeproj
-          -scheme Planned
+          -project Planner.xcodeproj
+          -scheme Planner
           -destination 'generic/platform=macOS'
           -derivedDataPath DerivedData
           CODE_SIGNING_ALLOWED=NO

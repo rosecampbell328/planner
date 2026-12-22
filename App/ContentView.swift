@@ -46,7 +46,7 @@ struct ContentView: View {
     private var titleBar: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Planned")
+                Text("Planner")
                     .font(Theme.title)
                 Text(model.now, format: .dateTime.weekday(.wide).month(.wide).day())
                     .font(Theme.caption)

@@ -1,6 +1,6 @@
 import Foundation
 
-/// The sections of the "Planned" list, in display order.
+/// The sections of the "Planner" list, in display order.
 enum TaskGroup: Int, CaseIterable, Identifiable {
     case earlier, today, tomorrow, thisWeek, later
 

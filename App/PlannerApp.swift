@@ -1,14 +1,14 @@
 import SwiftUI
 
 @main
-struct PlannedApp: App {
+struct PlannerApp: App {
     static let mainWindowID = "main"
 
     @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
     @StateObject private var model = PlannerModel()
 
     var body: some Scene {
-        Window("Planned", id: Self.mainWindowID) {
+        Window("Planner", id: Self.mainWindowID) {
             ContentView()
                 .environmentObject(model)
         }
@@ -17,7 +17,7 @@ struct PlannedApp: App {
             NewTaskCommands(model: model)
         }
 
-        MenuBarExtra("Planned", systemImage: "checklist") {
+        MenuBarExtra("Planner", systemImage: "checklist") {
             MenuBarView()
                 .environmentObject(model)
         }
@@ -39,7 +39,7 @@ private struct NewTaskCommands: Commands {
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
             Button("New Task") {
-                openWindow(id: PlannedApp.mainWindowID)
+                openWindow(id: PlannerApp.mainWindowID)
                 model.isAddingTask = true
             }
             .keyboardShortcut("n")

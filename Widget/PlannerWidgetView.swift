@@ -2,9 +2,9 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
-struct PlannedWidgetView: View {
+struct PlannerWidgetView: View {
     @Environment(\.widgetFamily) private var family
-    let entry: PlannedEntry
+    let entry: PlannerEntry
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -17,7 +17,7 @@ struct PlannedWidgetView: View {
 
     private var titleBar: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text("Planned")
+            Text("Planner")
                 .font(Theme.widgetTitle)
             Text(entry.date, format: .dateTime.weekday(.wide).month(.abbreviated).day())
                 .font(Theme.widgetCaption)
@@ -49,7 +49,7 @@ struct PlannedWidgetView: View {
                 }
             }
         } else {
-            message("Couldn't load your tasks. Open Planned to see why.", icon: "exclamationmark.triangle")
+            message("Couldn't load your tasks. Open Planner to see why.", icon: "exclamationmark.triangle")
         }
     }
 
