@@ -68,8 +68,8 @@ UserDefaults.standard.set(true, forKey: "showsCompleted")
 MainActor.assumeIsolated {
     let entry = PlannedEntry(date: real, tasks: try! store.load())
     for (n, f, s) in [("medium", WidgetFamily.systemMedium, CGSize(width: 364, height: 170)), ("large", .systemLarge, CGSize(width: 364, height: 382)), ("xl", .systemExtraLarge, CGSize(width: 764, height: 382))] {
-        let v = PlannedWidgetView(entry: entry).environment(\.colorScheme, .dark).padding(16).frame(width: s.width, height: s.height).background(Theme.background)
-        if f == .systemExtraLarge { snap(v.environment(\.widgetFamily, f), n, s) } else { snap(v.environment(\.widgetFamily, f), n, s) }
+        let v = PlannedWidgetView(family: f, entry: entry).environment(\.colorScheme, .dark).padding(16).frame(width: s.width, height: s.height).background(Theme.background)
+        snap(v, n, s)
     }
     let model = PlannerModel(store: store)
     snap(ContentView().environmentObject(model), "window", CGSize(width: 440, height: 1150))
