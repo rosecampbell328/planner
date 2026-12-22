@@ -1,0 +1,14 @@
+name: Verify (temporary)
+on: push
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - run: bash verify-tmp/run.sh
+      - run: bash verify-tmp/shots.sh medium 500 large 500 xl 800 window 500 sheet 450 menubar 450
+      - run: bash verify-tmp/shots.sh s1 900 s2 900 s3 900 s4 900

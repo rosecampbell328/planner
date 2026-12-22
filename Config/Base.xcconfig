@@ -1,0 +1,19 @@
+// Identifiers and signing, shared by the app and the widget.
+// Put personal overrides in Config/Local.xcconfig (ignored by git), for example:
+//
+//     DEVELOPMENT_TEAM = ABCDE12345
+//
+// Settings there survive re-running `xcodegen`; choices made in Xcode's
+// Signing & Capabilities tab do not.
+
+APP_BUNDLE_ID = com.rose.planned
+
+// The entitlements and the Swift code both read the App Group from here.
+// If the "group." prefix won't sign, override it in Local.xcconfig with:
+//
+//     APP_GROUP_ID = $(DEVELOPMENT_TEAM).com.rose.planned
+APP_GROUP_ID = group.com.rose.planned
+
+CODE_SIGN_STYLE = Automatic
+
+#include? "Local.xcconfig"

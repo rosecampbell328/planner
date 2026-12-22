@@ -1,0 +1,104 @@
+import Foundation
+import WidgetKit
+
+/// Reads and writes the JSON file that the app and the widget share.
+///
+/// The two run as separate processes, so each change re-reads the file, edits it
+/// and saves it while holding a lock. Neither can overwrite the other's changes.
+struct TaskStore {
+    enum StoreError: LocalizedError {
+        case noContainer
+        case lockFailed(Int32)
+
+        var errorDescription: String? {
+            switch self {
+            case .noContainer:
+                "The shared App Group folder isn't available. Check the App Group in Signing & Capabilities."
+            case .lockFailed(let code):
+                "The task file couldn't be opened (\(String(cString: strerror(code)))). Check the App Group in Signing & Capabilities."
+            }
+        }
+    }
+
+    static let shared = TaskStore(directory: appGroupDirectory)
+
+    let directory: URL?
+
+    /// The App Group ID comes from APP_GROUP_ID in Config/Base.xcconfig, by way of Info.plist.
+    private static var appGroupDirectory: URL? {
+        guard let id = Bundle.main.object(forInfoDictionaryKey: "AppGroupIdentifier") as? String else {
+            return nil
+        }
+        return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: id)
+    }
+
+    // MARK: Reading
+
+    func load() throws -> [TodoTask] {
+        let data: Data
+        do {
+            data = try Data(contentsOf: fileURL())
+        } catch CocoaError.fileReadNoSuchFile {
+            return [] // First launch: nothing saved yet.
+        }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return try decoder.decode([TodoTask].self, from: data)
+    }
+
+    // MARK: Changing
+
+    func add(title: String, dueDate: Date) throws {
+        try update { $0.append(TodoTask(title: title, dueDate: dueDate)) }
+    }
+
+    func setCompleted(_ completed: Bool, id: UUID) throws {
+        try update { tasks in
+            guard let index = tasks.firstIndex(where: { $0.id == id }),
+                  tasks[index].isCompleted != completed else { return }
+            tasks[index].completedAt = completed ? .now : nil
+        }
+    }
+
+    func delete(id: UUID) throws {
+        try update { $0.removeAll { $0.id == id } }
+    }
+
+    func clearCompleted() throws {
+        try update { $0.removeAll(where: \.isCompleted) }
+    }
+
+    /// If the file exists but can't be read, this throws and leaves it untouched.
+    private func update(_ change: (inout [TodoTask]) -> Void) throws {
+        try withLock {
+            var tasks = try load()
+            change(&tasks)
+            try save(tasks)
+        }
+    }
+
+    private func save(_ tasks: [TodoTask]) throws {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        try encoder.encode(tasks).write(to: fileURL(), options: .atomic)
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    // MARK: Files
+
+    private func fileURL() throws -> URL {
+        guard let directory else { throw StoreError.noContainer }
+        return directory.appendingPathComponent("tasks.json")
+    }
+
+    private func withLock(_ body: () throws -> Void) throws {
+        guard let directory else { throw StoreError.noContainer }
+        let path = directory.appendingPathComponent("tasks.lock").path
+        let descriptor = open(path, O_CREAT | O_RDWR, 0o600)
+        guard descriptor >= 0 else { throw StoreError.lockFailed(errno) }
+        defer { close(descriptor) } // Closing also releases the lock.
+        guard flock(descriptor, LOCK_EX) == 0 else { throw StoreError.lockFailed(errno) }
+        try body()
+    }
+}
