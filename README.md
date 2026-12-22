@@ -42,13 +42,13 @@ A cozy little macOS to-do app with a desktop widget and a menu bar item. Needs m
 | --- | --- |
 | Xcode says the bundle identifier isn't available | Add `APP_BUNDLE_ID = com.yourname.planned` to `Config/Local.xcconfig` and build again |
 | The widget says "Couldn't load your tasks" | Check the Team ID in `Config/Local.xcconfig` and rebuild. Then run `killall PlannerWidget chronod NotificationCenter` and add the widget again |
-| Planner stops opening after about a week | Free Apple accounts sign apps for a short time. Press **⌘R** in Xcode and copy the new app to **Applications** |
+| Planner stops opening after about a week | Free Apple accounts sign apps for a short time. Run `~/planner/install.sh` |
 
 Tasks are saved in `~/Library/Group Containers/<Team ID>.com.rose.planned/tasks.json`. Changing your Team ID or `APP_GROUP_ID` starts a new, empty list.
 
 ## Add the widget to your desktop
 
-1. Run the app once so macOS notices the widget. To keep it around, copy `Planner.app` to **Applications** and open it from there.
+1. Run the app once so macOS notices the widget. To keep it around, run `~/planner/install.sh`, which puts it in **Applications**.
 2. Right-click the desktop and choose **Edit Widgets…**
 3. Search for **Planner**, pick medium, large or extra large, and drag it to the desktop.
 
@@ -56,7 +56,13 @@ If the widget looks gray when other windows are in front, set **System Settings 
 
 ## Change the look
 
-Every color, font and corner radius is in [`Shared/Theme.swift`](Shared/Theme.swift). Edit it and run again; the app, widget and menu bar all follow.
+Every color, font and corner radius is in [`Shared/Theme.swift`](Shared/Theme.swift). The app, widget and menu bar all follow.
+
+Press **⌘R** in Xcode to preview a change. To rebuild and update the copy in **Applications**, run:
+
+```bash
+~/planner/install.sh
+```
 
 ## Where things are
 

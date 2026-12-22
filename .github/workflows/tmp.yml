@@ -1,0 +1,23 @@
+name: Install script test (temporary)
+on: push
+jobs:
+  t:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - run: brew install xcodegen
+      - run: |
+          ./install.sh && exit 1 || echo "OK refused without team"
+          echo 'DEVELOPMENT_TEAM = ABCDE12345' > Config/Local.xcconfig
+          printf 'CODE_SIGN_IDENTITY = -\nCODE_SIGN_STYLE = Manual\nDEVELOPMENT_TEAM =\nAPP_GROUP_ID = group.com.rose.planned\n' > /tmp/ci.xcconfig
+          export XCODE_XCCONFIG_FILE=/tmp/ci.xcconfig
+          ./install.sh; sleep 3; A=$(pgrep -x Planner); echo "pid $A"
+          sed -i '' 's/0xD7AB97/0xE8B4C8/' Shared/Theme.swift
+          old=$(find /Applications/Planner.app -type f -name 'Planner*' | sort | xargs cat | md5)
+          ./install.sh; sleep 3; B=$(pgrep -x Planner); echo "pid $B"
+          new=$(find /Applications/Planner.app -type f -name 'Planner*' | sort | xargs cat | md5)
+          [ "$old" != "$new" ] && [ "$A" != "$B" ] && echo "OK updated"
+          ls /Applications/Planner.app/Contents/PlugIns; codesign --verify --deep --strict /Applications/Planner.app && echo "OK signed"
+          echo 'let x: Int = "oops"' >> Shared/Theme.swift
+          ./install.sh && exit 1 || echo "OK reported failure"
+          [ -d /Applications/Planner.app ] && [ "$(pgrep -x Planner)" = "$B" ] && echo "OK old app untouched"
