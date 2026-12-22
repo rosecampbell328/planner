@@ -15,9 +15,9 @@ struct WidgetLayout {
         }
     }
 
-    static let headerHeight: CGFloat = 20
-    static let taskHeight: CGFloat = 21
-    static let moreHeight: CGFloat = 16
+    static let headerHeight: CGFloat = 17
+    static let taskHeight: CGFloat = 20
+    static let moreHeight: CGFloat = 14
 
     private(set) var columns: [[Line]]
     private(set) var hiddenCount: Int

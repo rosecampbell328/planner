@@ -36,8 +36,8 @@ for h in stride(from: CGFloat(0), through: 700, by: 7) { for c in 1...2 {
     for (i, col) in l.columns.enumerated() {
         var used: CGFloat = 0; var last = false
         for line in col { if case .task = line { used += WidgetLayout.taskHeight; shown += 1; last = false } else { used += WidgetLayout.headerHeight; last = true } }
-        if i == l.columns.count - 1 && l.hiddenCount > 0 && h >= 16 { used += WidgetLayout.moreHeight }
-        if used > max(h, 16) || last { check("layout h=\(h) c=\(c)", false) }
+        if i == l.columns.count - 1 && l.hiddenCount > 0 && h >= 14 { used += WidgetLayout.moreHeight }
+        if used > max(h, 14) || last { check("layout h=\(h) c=\(c)", false) }
     }
     if shown + l.hiddenCount != 30 { check("layout count h=\(h) c=\(c)", false) }
 } }
