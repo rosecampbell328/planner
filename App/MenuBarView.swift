@@ -8,7 +8,7 @@ struct MenuBarView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            TextField("Add a task for today", text: $title)
+            TextField("New task", text: $title, prompt: Text("Add a task for today").foregroundStyle(Theme.muted))
                 .textFieldStyle(.plain)
                 .focused($isFieldFocused)
                 .themedField()

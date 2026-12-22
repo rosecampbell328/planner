@@ -14,7 +14,7 @@ struct AddTaskSheet: View {
             Text("New task")
                 .font(Theme.title)
 
-            TextField("What needs doing?", text: $title)
+            TextField("Title", text: $title, prompt: Text("What needs doing?").foregroundStyle(Theme.muted))
                 .textFieldStyle(.plain)
                 .focused($isTitleFocused)
                 .themedField()
@@ -38,11 +38,13 @@ struct AddTaskSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            HStack {
+            HStack(spacing: 8) {
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }
+                    .buttonStyle(PillButtonStyle(fill: Theme.card, label: Theme.text))
                     .keyboardShortcut(.cancelAction)
                 Button("Add task", action: save)
+                    .buttonStyle(PillButtonStyle(fill: Theme.accent, label: Theme.background))
                     .keyboardShortcut(.defaultAction)
                     .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
@@ -77,6 +79,22 @@ struct AddTaskSheet: View {
         if model.add(title: title, dueDate: dueDate) {
             dismiss()
         }
+    }
+}
+
+/// Standard macOS buttons use the system accent color, so the sheet draws its own.
+private struct PillButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+    let fill: Color
+    let label: Color
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .padding(.horizontal, 14)
+            .padding(.vertical, 6)
+            .foregroundStyle(label)
+            .background(fill, in: Capsule())
+            .opacity(!isEnabled ? 0.5 : configuration.isPressed ? 0.8 : 1)
     }
 }
 
