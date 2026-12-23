@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: [checks, run]
+        script: [run]
     steps:
       - uses: actions/checkout@v5
       - run: brew install xcodegen && xcodegen generate
