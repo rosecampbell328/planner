@@ -25,6 +25,7 @@ struct PlannerEntry: TimelineEntry {
     /// nil when the task file couldn't be read.
     let tasks: [TodoTask]?
     var appearance = Appearance()
+    var page = 0
 }
 
 struct PlannerProvider: TimelineProvider {
@@ -48,7 +49,10 @@ struct PlannerProvider: TimelineProvider {
         let midnights = (1...3).compactMap { days in
             calendar.date(byAdding: .day, value: days, to: today).map(calendar.startOfDay(for:))
         }
-        let entries = ([now] + midnights).map { PlannerEntry(date: $0, tasks: tasks, appearance: appearance) }
+        let page = TaskStore.shared.loadWidgetPage(family: context.family.rawValue, now: now)
+        let entries = ([now] + midnights).map {
+            PlannerEntry(date: $0, tasks: tasks, appearance: appearance, page: $0 == now ? page : 0)
+        }
         completion(Timeline(entries: entries, policy: midnights.first.map { .after($0) } ?? .atEnd))
     }
 

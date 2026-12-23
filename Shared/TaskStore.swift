@@ -109,6 +109,34 @@ struct TaskStore {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
+    // MARK: Widget page
+
+    /// The page each size of widget is on. It only counts for the day it was saved,
+    /// so every morning starts back at the top.
+    private struct WidgetPages: Codable {
+        var day: Date
+        var pages: [Int: Int]
+    }
+
+    func loadWidgetPage(family: Int, now: Date = .now) -> Int {
+        loadWidgetPages(now: now).pages[family] ?? 0
+    }
+
+    func saveWidgetPage(_ page: Int, family: Int, now: Date = .now) throws {
+        var saved = loadWidgetPages(now: now)
+        saved.pages[family] = page
+        try JSONEncoder().encode(saved).write(to: fileURL("widget-pages.json"), options: .atomic)
+    }
+
+    private func loadWidgetPages(now: Date) -> WidgetPages {
+        guard let data = try? Data(contentsOf: fileURL("widget-pages.json")),
+              let saved = try? JSONDecoder().decode(WidgetPages.self, from: data),
+              Calendar.current.isDate(saved.day, inSameDayAs: now) else {
+            return WidgetPages(day: now, pages: [:])
+        }
+        return saved
+    }
+
     // MARK: Files
 
     private func fileURL(_ name: String = "tasks.json") throws -> URL {

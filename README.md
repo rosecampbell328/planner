@@ -52,11 +52,13 @@ Tasks are saved in `~/Library/Group Containers/<Team ID>.com.rose.planned/tasks.
 2. Right-click the desktop and choose **Edit Widgets…**
 3. Search for **Planner**, pick medium, large or extra large, and drag it to the desktop.
 
+When there are more tasks than fit, use the arrows at the top of the widget to move between pages. (macOS doesn't let widgets scroll.) It goes back to the first page each day.
+
 If the widget looks gray when other windows are in front, set **System Settings → Desktop & Dock → Widgets → Widget style** to **Full-color**.
 
 ## Change the look
 
-Click **…** in the Planner window to change the background color, task bar color, font and font size, or to show completed tasks. The widget follows your background color and font, but keeps its own text size so its rows fit.
+Click **…** in the Planner window to change the background color, task bar color, font and font size, or to show completed tasks. The widget follows your colors and font, but keeps its own text size so its rows fit.
 
 The starting look and the swatches on offer are in [`Shared/Theme.swift`](Shared/Theme.swift). Anything you've picked in the **…** menu is used instead, until you click **Reset look**.
 
