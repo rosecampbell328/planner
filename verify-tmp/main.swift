@@ -32,7 +32,7 @@ let app = NSApplication.shared; app.setActivationPolicy(.accessory)
 }
 MainActor.assumeIsolated {
     let mint = Appearance(backgroundHex: 0xDAF0EE, barHex: 0xFFFFFF, fontFamily: .avenir)
-    func w(_ n: String, _ f: WidgetFamily, _ a: Appearance, _ page: Int, _ mode: WidgetRenderingMode = .fullColor, _ t: [TodoTask]? = nil) {
+    @MainActor func w(_ n: String, _ f: WidgetFamily, _ a: Appearance, _ page: Int, _ mode: WidgetRenderingMode = .fullColor, _ t: [TodoTask]? = nil) {
         let s = f == .systemMedium ? CGSize(width: 364, height: 170) : CGSize(width: f == .systemLarge ? 364 : 764, height: 382)
         snap(PlannerWidgetView(family: f, renderingMode: mode, entry: PlannerEntry(date: now, tasks: t ?? tasks, appearance: a, page: page)).padding(16).frame(width: s.width, height: s.height).background(mode == .fullColor ? a.background : .gray), n, s)
     }
