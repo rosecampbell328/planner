@@ -1,22 +1,54 @@
 import SwiftUI
 
-/// A section heading with one bar per task.
+/// A section heading with one bar per task. Clicking the heading closes or opens the section.
 struct TaskSectionView: View {
     @Environment(\.appearance) private var look
-    let title: String
-    let color: Color
-    let tasks: [TodoTask]
+    @AppStorage private var isCollapsed: Bool
+    private let title: String
+    private let color: Color
+    private let tasks: [TodoTask]
+
+    init(title: String, color: Color, tasks: [TodoTask]) {
+        self.title = title
+        self.color = color
+        self.tasks = tasks
+        // Each section remembers whether it was closed.
+        _isCollapsed = AppStorage(wrappedValue: false, "collapsed-\(title)")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(look.header)
-                .foregroundStyle(color)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 3)
-                .background(look.onBackground.text.opacity(0.08), in: RoundedRectangle(cornerRadius: 6))
-            TaskBars(tasks: tasks)
+            Button {
+                withAnimation(.snappy) { isCollapsed.toggle() }
+            } label: {
+                heading
+            }
+            .buttonStyle(.plain)
+            .help(isCollapsed ? "Show these tasks" : "Hide these tasks")
+            .accessibilityLabel("\(title), \(tasks.count)")
+            .accessibilityValue(isCollapsed ? "Closed" : "Open")
+
+            if !isCollapsed {
+                TaskBars(tasks: tasks)
+            }
         }
+    }
+
+    private var heading: some View {
+        HStack(spacing: 7) {
+            Image(systemName: "chevron.right")
+                .font(.system(size: look.bodySize * 0.7, weight: .bold))
+                .rotationEffect(.degrees(isCollapsed ? 0 : 90))
+            Text(title)
+            Text("\(tasks.count)")
+                .monospacedDigit()
+        }
+        .font(look.header)
+        .foregroundStyle(color)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+        .background(look.onBackground.text.opacity(0.08), in: RoundedRectangle(cornerRadius: 6))
+        .contentShape(Rectangle())
     }
 }
 
