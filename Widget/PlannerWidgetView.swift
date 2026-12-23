@@ -28,6 +28,7 @@ struct PlannerWidgetView: View {
             let sections = entry.tasks?.planned(now: entry.date) ?? []
             let pages = WidgetLayout(
                 sections: sections,
+                collapsed: entry.collapsed,
                 columnCount: family == .systemExtraLarge ? 2 : 1,
                 height: proxy.size.height - Self.titleHeight - Self.titleGap
             ).pages
@@ -106,7 +107,7 @@ struct PlannerWidgetView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(columns[index]) { line in
                         switch line {
-                        case .header(let group): header(group)
+                        case .header(let section, let isCollapsed): header(section, isCollapsed: isCollapsed)
                         case .task(let task, let group): row(task, in: group)
                         }
                     }
@@ -119,12 +120,26 @@ struct PlannerWidgetView: View {
         }
     }
 
-    private func header(_ group: TaskGroup) -> some View {
-        Text(group.title)
+    private func header(_ section: TaskSection, isCollapsed: Bool) -> some View {
+        Button(intent: CollapseSectionIntent(group: section.group, collapsed: !isCollapsed)) {
+            HStack(spacing: 5) {
+                Image(systemName: isCollapsed ? "chevron.right" : "chevron.down")
+                    .font(.system(size: 8, weight: .bold))
+                    .frame(width: 9)
+                Text(section.group.title)
+                Text("\(section.tasks.count)")
+                    .monospacedDigit()
+            }
             .font(font(11, .semibold))
-            .foregroundStyle(palette.color(for: group))
+            .foregroundStyle(palette.color(for: section.group))
             .padding(.bottom, 2)
+            .padding(.trailing, 12)
             .frame(height: WidgetLayout.headerHeight, alignment: .bottom)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(section.group.title), \(section.tasks.count)")
+        .accessibilityValue(isCollapsed ? "Closed" : "Open")
     }
 
     private func row(_ task: TodoTask, in group: TaskGroup) -> some View {

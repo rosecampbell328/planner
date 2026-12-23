@@ -52,6 +52,8 @@ Tasks are saved in `~/Library/Group Containers/<Team ID>.com.rose.planned/tasks.
 2. Right-click the desktop and choose **Edit Widgets…**
 3. Search for **Planner**, pick medium, large or extra large, and drag it to the desktop.
 
+Click a section's name to close or open it, in the app or on the widget. Each remembers its own.
+
 When there are more tasks than fit, use the arrows at the top of the widget to move between pages. (macOS doesn't let widgets scroll.) It goes back to the first page each day.
 
 If the widget looks gray when other windows are in front, set **System Settings → Desktop & Dock → Widgets → Widget style** to **Full-color**.

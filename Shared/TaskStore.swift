@@ -109,6 +109,24 @@ struct TaskStore {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
+    // MARK: Widget sections
+
+    /// The sections closed on the widget. The app keeps track of its own separately.
+    func loadWidgetCollapsedGroups() -> Set<TaskGroup> {
+        guard let data = try? Data(contentsOf: fileURL("widget-sections.json")),
+              let saved = try? JSONDecoder().decode([Int].self, from: data) else {
+            return []
+        }
+        return Set(saved.compactMap(TaskGroup.init(rawValue:)))
+    }
+
+    func setWidgetGroup(_ group: TaskGroup, collapsed: Bool) throws {
+        var groups = loadWidgetCollapsedGroups()
+        if collapsed { groups.insert(group) } else { groups.remove(group) }
+        try JSONEncoder().encode(groups.map(\.rawValue).sorted())
+            .write(to: fileURL("widget-sections.json"), options: .atomic)
+    }
+
     // MARK: Widget page
 
     /// The page each size of widget is on. It only counts for the day it was saved,

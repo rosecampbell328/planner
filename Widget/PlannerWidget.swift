@@ -26,6 +26,7 @@ struct PlannerEntry: TimelineEntry {
     let tasks: [TodoTask]?
     var appearance = Appearance()
     var page = 0
+    var collapsed: Set<TaskGroup> = []
 }
 
 struct PlannerProvider: TimelineProvider {
@@ -50,8 +51,12 @@ struct PlannerProvider: TimelineProvider {
             calendar.date(byAdding: .day, value: days, to: today).map(calendar.startOfDay(for:))
         }
         let page = TaskStore.shared.loadWidgetPage(family: context.family.rawValue, now: now)
+        let collapsed = TaskStore.shared.loadWidgetCollapsedGroups()
         let entries = ([now] + midnights).map {
-            PlannerEntry(date: $0, tasks: tasks, appearance: appearance, page: $0 == now ? page : 0)
+            PlannerEntry(
+                date: $0, tasks: tasks, appearance: appearance,
+                page: $0 == now ? page : 0, collapsed: collapsed
+            )
         }
         completion(Timeline(entries: entries, policy: midnights.first.map { .after($0) } ?? .atEnd))
     }
