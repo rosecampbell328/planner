@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  <!-- Standard macOS icon shape: 824 wide, centered on a 1024 canvas. -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#404752" filter="url(#shadow)"/>
+  <!-- A planner page with two rings and a check mark. -->
+  <rect x="277" y="300" width="470" height="450" rx="84" fill="#D0AD9A"/>
+  <g stroke-linecap="round" fill="none">
+    <path d="M400 252v96M624 252v96" stroke="#404752" stroke-width="76"/>
+    <path d="M400 252v96M624 252v96" stroke="#D0AD9A" stroke-width="38"/>
+    <path d="M396 548l82 82 152-164" stroke="#404752" stroke-width="64" stroke-linejoin="round"/>
+  </g>
+</svg>

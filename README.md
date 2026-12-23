@@ -60,9 +60,11 @@ If the widget looks gray when other windows are in front, set **System Settings 
 
 ## Change the look
 
-Click **…** in the Planner window to change the background color, task bar color, font and font size, or to show completed tasks. The widget follows your colors and font, but keeps its own text size so its rows fit.
+Click **…** in the Planner window to change the background color, task bar color, font and font size, to show completed tasks, or to turn the ding off. The widget follows your colors and font, but keeps its own text size so its rows fit.
 
 The starting look and the swatches on offer are in [`Shared/Theme.swift`](Shared/Theme.swift). Anything you've picked in the **…** menu is used instead, until you click **Reset look**.
+
+The app icon is drawn in [`Design/AppIcon.svg`](Design/AppIcon.svg); the sizes macOS uses are in `App/Assets.xcassets`.
 
 Press **⌘R** in Xcode to preview a change to the code. To rebuild and update the copy in **Applications**, run:
 

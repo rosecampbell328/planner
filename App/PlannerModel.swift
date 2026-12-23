@@ -115,8 +115,13 @@ final class PlannerModel: ObservableObject {
     private func reload() {
         now = .now
         do {
+            let openTasks = Set(tasks.filter { !$0.isCompleted }.map(\.id))
             tasks = try store.load()
             errorMessage = nil
+            // Comparing with what was showing also catches tasks checked off on the widget.
+            if tasks.contains(where: { $0.isCompleted && openTasks.contains($0.id) }) {
+                CompletionSound.play()
+            }
         } catch {
             errorMessage = error.localizedDescription
         }

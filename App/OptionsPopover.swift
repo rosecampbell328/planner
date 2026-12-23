@@ -5,6 +5,7 @@ import SwiftUI
 struct OptionsPopover: View {
     @EnvironmentObject private var model: PlannerModel
     @AppStorage("showsCompleted") private var showsCompleted = false
+    @AppStorage(CompletionSound.settingKey) private var playsSound = true
     @State private var isConfirmingClear = false
 
     var body: some View {
@@ -54,6 +55,14 @@ struct OptionsPopover: View {
                     .font(.system(size: 11))
                     .foregroundStyle(look.onBackground.muted)
             }
+
+            Toggle(isOn: $playsSound) {
+                Text("Ding when a task is done")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .toggleStyle(.switch)
+            .controlSize(.small)
+            .onChange(of: playsSound) { CompletionSound.play() } // Silent when switched off.
 
             Divider()
 
