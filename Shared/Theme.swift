@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Every color, font and corner radius in the app and the widget lives here.
+/// The starting colors, fonts and corner radius for the app and the widget.
+/// Colors and fonts picked in the app's "…" menu are used instead of these; see Appearance.swift.
 enum Theme {
     // MARK: Colors
     static let background = Color(hex: 0x45393A)
@@ -10,27 +11,32 @@ enum Theme {
     static let accent = Color(hex: 0xD7AB97)
     static let overdue = Color(hex: 0xE8A3A0)
 
+    /// Used in place of the colors above when the background or a task bar is light.
+    static let darkText = Color(hex: 0x2E2526)
+    static let darkMuted = Color(hex: 0x75635F)
+    static let darkAccent = Color(hex: 0x9A5B45)
+    static let darkOverdue = Color(hex: 0xB3403C)
+
+    /// The swatches offered in the "…" menu.
+    static let backgroundChoices: [(name: String, color: Color)] = [
+        ("Cocoa", background), ("Midnight", Color(hex: 0x2F3542)), ("Forest", Color(hex: 0x37463E)),
+        ("Mint", Color(hex: 0xDAF0EE)), ("Blush", Color(hex: 0xF6E1DD)), ("Lavender", Color(hex: 0xE6E0F2)),
+        ("Cream", Color(hex: 0xF7F0E3)),
+    ]
+    static let barChoices: [(name: String, color: Color)] = [
+        ("Cocoa", card), ("Slate", Color(hex: 0x434B5C)), ("Moss", Color(hex: 0x4A5C52)),
+        ("Seafoam", Color(hex: 0xC5E0DD)), ("Rose", Color(hex: 0xEBC8C2)), ("Lilac", Color(hex: 0xD3C8E8)),
+        ("White", Color(hex: 0xFFFFFF)),
+    ]
+
     // MARK: Fonts
-    static let design: Font.Design = .serif
-
-    static let title = Font.system(.title, design: design).weight(.semibold)
-    static let header = Font.system(.headline, design: design)
-    static let body = Font.system(.body, design: design)
-    static let caption = Font.system(.caption, design: design)
-
-    // The widget uses fixed sizes so its rows always fit the space it is given.
-    static let widgetTitle = Font.system(size: 16, weight: .semibold, design: design)
-    static let widgetHeader = Font.system(size: 11, weight: .semibold, design: design)
-    static let widgetBody = Font.system(size: 13, design: design)
-    static let widgetCaption = Font.system(size: 11, design: design)
+    static let fontFamily = FontFamily.serif
+    /// The size of a task's title. Everything else in the app scales with it.
+    static let fontSize: Double = 14
+    static let fontSizeRange: ClosedRange<Double> = 11...22
 
     // MARK: Shape
-    static let cardRadius: CGFloat = 16
     static let controlRadius: CGFloat = 10
-
-    static func color(for group: TaskGroup) -> Color {
-        group == .earlier ? overdue : accent
-    }
 }
 
 extension Color {

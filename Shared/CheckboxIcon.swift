@@ -2,7 +2,7 @@ import SwiftUI
 
 struct CheckboxIcon: View {
     let isCompleted: Bool
-    var color: Color = Theme.accent
+    let color: Color
 
     var body: some View {
         Image(systemName: isCompleted ? "checkmark.circle.fill" : "circle")

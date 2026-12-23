@@ -32,7 +32,19 @@ enum TaskGroup: Int, CaseIterable, Identifiable {
         }
     }
 
-    /// The date shown beside a task, or nil where the section already says it.
+    /// The due date shown under a task in the app.
+    func dueText(for date: Date, now: Date) -> String {
+        switch self {
+        case .today, .tomorrow:
+            return title
+        case .earlier, .thisWeek, .later:
+            let sameYear = Calendar.current.isDate(date, equalTo: now, toGranularity: .year)
+            let style = Date.FormatStyle.dateTime.weekday(.abbreviated).month(.abbreviated).day()
+            return date.formatted(sameYear ? style : style.year())
+        }
+    }
+
+    /// The date shown beside a task on the widget, or nil where the section already says it.
     func dateLabel(for date: Date, now: Date) -> String? {
         switch self {
         case .today, .tomorrow:

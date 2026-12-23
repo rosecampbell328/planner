@@ -1,7 +1,7 @@
 import Foundation
 import WidgetKit
 
-/// Reads and writes the JSON file that the app and the widget share.
+/// Reads and writes the JSON files that the app and the widget share.
 ///
 /// The two run as separate processes, so each change re-reads the file, edits it
 /// and saves it while holding a lock. Neither can overwrite the other's changes.
@@ -52,6 +52,14 @@ struct TaskStore {
         try update { $0.append(TodoTask(title: title, dueDate: dueDate)) }
     }
 
+    func edit(id: UUID, title: String, dueDate: Date) throws {
+        try update { tasks in
+            guard let index = tasks.firstIndex(where: { $0.id == id }) else { return }
+            tasks[index].title = title
+            tasks[index].dueDate = Calendar.current.startOfDay(for: dueDate)
+        }
+    }
+
     func setCompleted(_ completed: Bool, id: UUID) throws {
         try update { tasks in
             guard let index = tasks.firstIndex(where: { $0.id == id }),
@@ -85,11 +93,27 @@ struct TaskStore {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
+    // MARK: Appearance
+
+    /// Falls back to the standard look if nothing is saved or it can't be read.
+    func loadAppearance() -> Appearance {
+        guard let data = try? Data(contentsOf: fileURL("appearance.json")),
+              let appearance = try? JSONDecoder().decode(Appearance.self, from: data) else {
+            return Appearance()
+        }
+        return appearance
+    }
+
+    func save(_ appearance: Appearance) throws {
+        try JSONEncoder().encode(appearance).write(to: fileURL("appearance.json"), options: .atomic)
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
     // MARK: Files
 
-    private func fileURL() throws -> URL {
+    private func fileURL(_ name: String = "tasks.json") throws -> URL {
         guard let directory else { throw StoreError.noContainer }
-        return directory.appendingPathComponent("tasks.json")
+        return directory.appendingPathComponent(name)
     }
 
     private func withLock(_ body: () throws -> Void) throws {

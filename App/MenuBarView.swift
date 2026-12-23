@@ -6,37 +6,41 @@ struct MenuBarView: View {
     @FocusState private var isFieldFocused: Bool
     @State private var title = ""
 
+    private var look: Appearance { model.appearance }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            TextField("New task", text: $title, prompt: Text("Add a task for today").foregroundStyle(Theme.muted))
+            TextField("New task", text: $title, prompt: Text("Add a task for today").foregroundStyle(look.onBar.muted))
                 .textFieldStyle(.plain)
                 .focused($isFieldFocused)
-                .themedField()
+                .padding(.horizontal, 12)
+                .padding(.vertical, 9)
+                .onBar(look)
                 .onSubmit {
                     if model.add(title: title, dueDate: .now) { title = "" }
                 }
 
             if let message = model.errorMessage {
                 Text(message)
-                    .font(Theme.caption)
-                    .foregroundStyle(Theme.overdue)
+                    .font(look.caption)
+                    .foregroundStyle(look.onBackground.overdue)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             Text("Today")
-                .font(Theme.header)
-                .foregroundStyle(Theme.accent)
+                .font(look.header)
+                .foregroundStyle(look.onBackground.accent)
                 .padding(.horizontal, 4)
 
             if model.todaysTasks.isEmpty {
                 Text("Nothing due today.")
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(look.onBackground.muted)
                     .padding(.horizontal, 4)
             } else {
                 // Scroll only once the list is too tall to show whole.
                 ViewThatFits(in: .vertical) {
-                    todayCard
-                    ScrollView { todayCard }
+                    TaskBars(tasks: model.todaysTasks)
+                    ScrollView { TaskBars(tasks: model.todaysTasks) }
                 }
                 .frame(maxHeight: 320)
             }
@@ -50,21 +54,13 @@ struct MenuBarView: View {
                 Button("Quit") { NSApp.terminate(nil) }
             }
             .buttonStyle(.plain)
-            .font(Theme.caption)
-            .foregroundStyle(Theme.muted)
+            .font(look.caption)
+            .foregroundStyle(look.onBackground.muted)
             .padding(.horizontal, 4)
         }
         .padding(14)
-        .frame(width: 290)
-        .background(Theme.background)
-        .foregroundStyle(Theme.text)
-        .font(Theme.body)
-        .tint(Theme.accent)
-        .preferredColorScheme(.dark)
+        .frame(width: 290 * max(1, look.scale))
+        .themed(look)
         .onAppear { isFieldFocused = true }
-    }
-
-    private var todayCard: some View {
-        TaskCard(tasks: model.todaysTasks) { TaskRow(task: $0, group: .today) }
     }
 }

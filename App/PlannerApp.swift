@@ -40,7 +40,7 @@ private struct NewTaskCommands: Commands {
         CommandGroup(replacing: .newItem) {
             Button("New Task") {
                 openWindow(id: PlannerApp.mainWindowID)
-                model.isAddingTask = true
+                model.startAdding()
             }
             .keyboardShortcut("n")
         }

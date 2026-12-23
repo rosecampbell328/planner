@@ -12,7 +12,7 @@ struct PlannerWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "PlannerWidget", provider: PlannerProvider()) { entry in
             PlannerWidgetView(entry: entry)
-                .containerBackground(Theme.background, for: .widget)
+                .containerBackground(entry.appearance.background, for: .widget)
         }
         .configurationDisplayName("Planner")
         .description("Your tasks, grouped by when they're due.")
@@ -24,6 +24,7 @@ struct PlannerEntry: TimelineEntry {
     let date: Date
     /// nil when the task file couldn't be read.
     let tasks: [TodoTask]?
+    var appearance = Appearance()
 }
 
 struct PlannerProvider: TimelineProvider {
@@ -33,7 +34,7 @@ struct PlannerProvider: TimelineProvider {
 
     func getSnapshot(in context: Context, completion: @escaping (PlannerEntry) -> Void) {
         let tasks = context.isPreview ? Self.sampleTasks : try? TaskStore.shared.load()
-        completion(PlannerEntry(date: .now, tasks: tasks))
+        completion(PlannerEntry(date: .now, tasks: tasks, appearance: TaskStore.shared.loadAppearance()))
     }
 
     /// One entry for now and one for each coming midnight. Tasks are grouped relative
@@ -41,12 +42,13 @@ struct PlannerProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<PlannerEntry>) -> Void) {
         let now = Date.now
         let tasks = try? TaskStore.shared.load()
+        let appearance = TaskStore.shared.loadAppearance()
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: now)
         let midnights = (1...3).compactMap { days in
             calendar.date(byAdding: .day, value: days, to: today).map(calendar.startOfDay(for:))
         }
-        let entries = ([now] + midnights).map { PlannerEntry(date: $0, tasks: tasks) }
+        let entries = ([now] + midnights).map { PlannerEntry(date: $0, tasks: tasks, appearance: appearance) }
         completion(Timeline(entries: entries, policy: midnights.first.map { .after($0) } ?? .atEnd))
     }
 

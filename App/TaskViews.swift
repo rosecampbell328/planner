@@ -1,68 +1,94 @@
 import SwiftUI
 
+/// A section heading with one bar per task.
 struct TaskSectionView: View {
-    let section: TaskSection
+    @Environment(\.appearance) private var look
+    let title: String
+    let color: Color
+    let tasks: [TodoTask]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(section.group.title)
-                .font(Theme.header)
-                .foregroundStyle(Theme.color(for: section.group))
-                .padding(.horizontal, 4)
-            TaskCard(tasks: section.tasks) { TaskRow(task: $0, group: section.group) }
+            Text(title)
+                .font(look.header)
+                .foregroundStyle(color)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 3)
+                .background(look.onBackground.text.opacity(0.08), in: RoundedRectangle(cornerRadius: 6))
+            TaskBars(tasks: tasks)
         }
     }
 }
 
-/// A rounded card with one row per task.
-struct TaskCard<Row: View>: View {
+struct TaskBars: View {
     let tasks: [TodoTask]
-    @ViewBuilder let row: (TodoTask) -> Row
 
     var body: some View {
-        LazyVStack(spacing: 0) {
-            ForEach(tasks) { row($0) }
+        LazyVStack(spacing: 6) {
+            ForEach(tasks) { TaskRow(task: $0) }
         }
-        .padding(.vertical, 6)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
     }
 }
 
 struct TaskRow: View {
     @EnvironmentObject private var model: PlannerModel
+    @Environment(\.appearance) private var look
+    @Environment(\.openWindow) private var openWindow
     let task: TodoTask
-    /// nil in the Completed section.
-    var group: TaskGroup?
 
     var body: some View {
-        HStack(spacing: 10) {
+        let group = TaskGroup(dueDate: task.dueDate, now: model.now)
+        let palette = look.onBar
+        let checkboxColor = task.isCompleted ? palette.muted : palette.color(for: group)
+
+        HStack(spacing: 12) {
             Button {
                 withAnimation(.snappy) { model.setCompleted(!task.isCompleted, task) }
             } label: {
-                CheckboxIcon(isCompleted: task.isCompleted, color: group.map(Theme.color(for:)) ?? Theme.muted)
-                    .font(.system(size: 17))
+                CheckboxIcon(isCompleted: task.isCompleted, color: checkboxColor)
+                    .font(.system(size: look.bodySize * 1.35))
             }
             .buttonStyle(.plain)
             .accessibilityLabel(task.isCompleted ? "Mark \(task.title) not done" : "Complete \(task.title)")
 
-            Text(task.title)
-                .strikethrough(task.isCompleted)
-                .foregroundStyle(task.isCompleted ? Theme.muted : Theme.text)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            if let label = group?.dateLabel(for: task.dueDate, now: model.now) {
-                Text(label)
-                    .font(Theme.caption)
-                    .foregroundStyle(group == .earlier ? Theme.overdue : Theme.muted)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(task.title)
+                    .font(look.body)
+                    .strikethrough(task.isCompleted)
+                    .foregroundStyle(task.isCompleted ? palette.muted : palette.text)
+                HStack(spacing: 4) {
+                    Image(systemName: "calendar")
+                    Text(group.dueText(for: task.dueDate, now: model.now))
+                }
+                .font(look.caption)
+                .foregroundStyle(dueColor(group, palette))
+                .accessibilityElement(children: .combine)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 7)
+        .padding(.vertical, 9)
+        .onBar(look)
         .contentShape(Rectangle())
         .contextMenu {
+            Button("Edit…") {
+                // The sheet lives in the main window, which may be closed if this is the menu bar.
+                openWindow(id: PlannerApp.mainWindowID)
+                NSApp.activate()
+                model.editor = .edit(task)
+            }
             Button("Delete", role: .destructive) {
                 withAnimation(.snappy) { model.delete(task) }
             }
+        }
+    }
+
+    private func dueColor(_ group: TaskGroup, _ palette: Palette) -> Color {
+        if task.isCompleted { return palette.muted }
+        switch group {
+        case .earlier: return palette.overdue
+        case .today: return palette.accent
+        default: return palette.muted
         }
     }
 }

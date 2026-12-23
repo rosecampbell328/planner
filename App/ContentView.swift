@@ -3,13 +3,15 @@ import SwiftUI
 struct ContentView: View {
     @EnvironmentObject private var model: PlannerModel
     @AppStorage("showsCompleted") private var showsCompleted = false
-    @State private var isConfirmingClear = false
+    @State private var isShowingOptions = false
+
+    private var look: Appearance { model.appearance }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             titleBar
             if let message = model.errorMessage {
-                ErrorBanner(message: message)
+                errorBanner(message)
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
@@ -17,114 +19,89 @@ struct ContentView: View {
                         emptyState
                     }
                     ForEach(model.sections) { section in
-                        TaskSectionView(section: section)
+                        TaskSectionView(
+                            title: section.group.title,
+                            color: look.onBackground.color(for: section.group),
+                            tasks: section.tasks
+                        )
                     }
-                    if !model.completedTasks.isEmpty {
-                        completedSection
+                    if showsCompleted, !model.upcomingCompletedTasks.isEmpty {
+                        TaskSectionView(
+                            title: "Completed",
+                            color: look.onBackground.muted,
+                            tasks: model.upcomingCompletedTasks
+                        )
                     }
                 }
                 .padding([.horizontal, .bottom], 20)
             }
         }
         .frame(minWidth: 340, minHeight: 400)
-        .background(Theme.background)
-        .foregroundStyle(Theme.text)
-        .font(Theme.body)
-        .tint(Theme.accent)
-        .preferredColorScheme(.dark)
-        .sheet(isPresented: $model.isAddingTask) {
-            AddTaskSheet()
+        .themed(look)
+        .sheet(item: $model.editor) { editor in
+            TaskEditorSheet(editor: editor)
                 .environmentObject(model)
         }
         .onOpenURL { url in
             if url.scheme == "planned", url.host() == "add" {
-                model.isAddingTask = true
+                model.startAdding()
             }
         }
     }
 
     private var titleBar: some View {
-        HStack {
+        HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Planner")
-                    .font(Theme.title)
+                    .font(look.title)
                 Text(model.now, format: .dateTime.weekday(.wide).month(.wide).day())
-                    .font(Theme.caption)
-                    .foregroundStyle(Theme.muted)
+                    .font(look.caption)
+                    .foregroundStyle(look.onBackground.muted)
             }
             Spacer()
-            Button {
-                model.isAddingTask = true
-            } label: {
-                Image(systemName: "plus.circle.fill")
-                    .font(.system(size: 28))
-                    .foregroundStyle(Theme.accent)
+            iconButton("ellipsis.circle", label: "Options", help: "Colors, font and completed tasks") {
+                isShowingOptions.toggle()
             }
-            .buttonStyle(.plain)
-            .help("New task (⌘N)")
-            .accessibilityLabel("New task")
+            .popover(isPresented: $isShowingOptions, arrowEdge: .bottom) {
+                OptionsPopover()
+                    .environmentObject(model)
+            }
+            iconButton("plus.circle.fill", label: "New task", help: "New task (⌘N)") {
+                model.startAdding()
+            }
         }
         .padding(20)
+    }
+
+    private func iconButton(
+        _ icon: String, label: String, help: String, action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 26))
+                .foregroundStyle(look.onBackground.accent)
+        }
+        .buttonStyle(.plain)
+        .help(help)
+        .accessibilityLabel(label)
     }
 
     private var emptyState: some View {
         VStack(spacing: 10) {
             Image(systemName: "cup.and.saucer.fill")
                 .font(.system(size: 34))
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(look.onBackground.accent)
             Text("Nothing planned. Time for tea!")
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(look.onBackground.muted)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 60)
     }
 
-    private var completedSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Button {
-                    withAnimation(.snappy) { showsCompleted.toggle() }
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "chevron.right")
-                            .font(.caption.bold())
-                            .rotationEffect(.degrees(showsCompleted ? 90 : 0))
-                        Text("Completed")
-                            .font(Theme.header)
-                        Text("\(model.completedTasks.count)")
-                            .font(Theme.caption)
-                    }
-                    .contentShape(Rectangle())
-                }
-                Spacer()
-                if showsCompleted {
-                    Button("Clear completed") { isConfirmingClear = true }
-                        .font(Theme.caption)
-                }
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(Theme.muted)
-            .padding(.horizontal, 4)
-
-            if showsCompleted {
-                TaskCard(tasks: model.completedTasks) { TaskRow(task: $0) }
-            }
-        }
-        .confirmationDialog("Delete all completed tasks?", isPresented: $isConfirmingClear) {
-            Button("Clear Completed", role: .destructive) { model.clearCompleted() }
-        } message: {
-            Text("This can't be undone.")
-        }
-    }
-}
-
-struct ErrorBanner: View {
-    let message: String
-
-    var body: some View {
+    private func errorBanner(_ message: String) -> some View {
         Label(message, systemImage: "exclamationmark.triangle.fill")
-            .font(Theme.caption)
-            .foregroundStyle(Theme.overdue)
+            .font(look.caption)
+            .foregroundStyle(look.onBackground.overdue)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 20)
             .padding(.bottom, 12)

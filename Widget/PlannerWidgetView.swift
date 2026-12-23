@@ -6,27 +6,34 @@ struct PlannerWidgetView: View {
     @Environment(\.widgetFamily) private var family
     let entry: PlannerEntry
 
+    private var palette: Palette { entry.appearance.onBackground }
+
+    // Sizes are fixed here, whatever the app's font size, so rows always fit.
+    private func font(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        entry.appearance.family.font(size: size, weight: weight)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             titleBar
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
-        .foregroundStyle(Theme.text)
+        .foregroundStyle(palette.text)
     }
 
     private var titleBar: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text("Planner")
-                .font(Theme.widgetTitle)
+                .font(font(16, .semibold))
             Text(entry.date, format: .dateTime.weekday(.wide).month(.abbreviated).day())
-                .font(Theme.widgetCaption)
-                .foregroundStyle(Theme.muted)
+                .font(font(11))
+                .foregroundStyle(palette.muted)
             Spacer()
             Link(destination: URL(string: "planned://add")!) {
                 Image(systemName: "plus.circle.fill")
                     .font(.system(size: 18))
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(palette.accent)
             }
             .accessibilityLabel("New task")
         }
@@ -65,8 +72,8 @@ struct PlannerWidgetView: View {
                     }
                     if index == layout.columns.count - 1, layout.hiddenCount > 0 {
                         Text("+\(layout.hiddenCount) more")
-                            .font(Theme.widgetCaption)
-                            .foregroundStyle(Theme.muted)
+                            .font(font(11))
+                            .foregroundStyle(palette.muted)
                             .frame(height: WidgetLayout.moreHeight, alignment: .bottom)
                     }
                 }
@@ -77,8 +84,8 @@ struct PlannerWidgetView: View {
 
     private func header(_ group: TaskGroup) -> some View {
         Text(group.title)
-            .font(Theme.widgetHeader)
-            .foregroundStyle(Theme.color(for: group))
+            .font(font(11, .semibold))
+            .foregroundStyle(palette.color(for: group))
             .padding(.bottom, 2)
             .frame(height: WidgetLayout.headerHeight, alignment: .bottom)
     }
@@ -86,21 +93,21 @@ struct PlannerWidgetView: View {
     private func row(_ task: TodoTask, in group: TaskGroup) -> some View {
         HStack(spacing: 7) {
             Button(intent: CompleteTaskIntent(taskID: task.id)) {
-                CheckboxIcon(isCompleted: false, color: Theme.color(for: group))
+                CheckboxIcon(isCompleted: false, color: palette.color(for: group))
                     .font(.system(size: 14))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Complete \(task.title)")
 
             Text(task.title)
-                .font(Theme.widgetBody)
+                .font(font(13))
 
             Spacer(minLength: 4)
 
             if let label = group.dateLabel(for: task.dueDate, now: entry.date) {
                 Text(label)
-                    .font(Theme.widgetCaption)
-                    .foregroundStyle(group == .earlier ? Theme.overdue : Theme.muted)
+                    .font(font(11))
+                    .foregroundStyle(group == .earlier ? palette.overdue : palette.muted)
                     .layoutPriority(1)
             }
         }
@@ -112,10 +119,10 @@ struct PlannerWidgetView: View {
         VStack(spacing: 6) {
             Image(systemName: icon)
                 .font(.system(size: 22))
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(palette.accent)
             Text(text)
-                .font(Theme.widgetBody)
-                .foregroundStyle(Theme.muted)
+                .font(font(13))
+                .foregroundStyle(palette.muted)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

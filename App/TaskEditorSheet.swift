@@ -1,23 +1,58 @@
 import SwiftUI
 
-struct AddTaskSheet: View {
+/// What the sheet is open for.
+enum TaskEditor: Identifiable {
+    case new
+    case edit(TodoTask)
+
+    var id: String {
+        switch self {
+        case .new: "new"
+        case .edit(let task): task.id.uuidString
+        }
+    }
+}
+
+/// The sheet for adding a task, or changing one's text and due date.
+struct TaskEditorSheet: View {
     @EnvironmentObject private var model: PlannerModel
     @Environment(\.dismiss) private var dismiss
     @FocusState private var isTitleFocused: Bool
-    @State private var title = ""
-    @State private var dueDate = Calendar.current.startOfDay(for: .now)
+    @State private var title: String
+    @State private var dueDate: Date
 
+    private let editor: TaskEditor
     private let quickPicks = [("Today", 0), ("Tomorrow", 1), ("Next week", 7)]
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("New task")
-                .font(Theme.title)
+    init(editor: TaskEditor) {
+        self.editor = editor
+        switch editor {
+        case .new:
+            _title = State(initialValue: "")
+            _dueDate = State(initialValue: Calendar.current.startOfDay(for: .now))
+        case .edit(let task):
+            _title = State(initialValue: task.title)
+            _dueDate = State(initialValue: task.dueDate)
+        }
+    }
 
-            TextField("Title", text: $title, prompt: Text("What needs doing?").foregroundStyle(Theme.muted))
+    private var isNew: Bool {
+        if case .new = editor { true } else { false }
+    }
+
+    var body: some View {
+        let look = model.appearance
+
+        VStack(alignment: .leading, spacing: 16) {
+            Text(isNew ? "New task" : "Edit task")
+                .font(look.title)
+
+            TextField("Title", text: $title, prompt: Text("What needs doing?").foregroundStyle(look.onBar.muted))
                 .textFieldStyle(.plain)
                 .focused($isTitleFocused)
-                .themedField()
+                .padding(.horizontal, 12)
+                .padding(.vertical, 9)
+                .onBar(look)
                 .onSubmit(save)
 
             HStack(spacing: 8) {
@@ -33,40 +68,33 @@ struct AddTaskSheet: View {
 
             if let message = model.errorMessage {
                 Text(message)
-                    .font(Theme.caption)
-                    .foregroundStyle(Theme.overdue)
+                    .font(look.caption)
+                    .foregroundStyle(look.onBackground.overdue)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             HStack(spacing: 8) {
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }
-                    .buttonStyle(PillButtonStyle(fill: Theme.card, label: Theme.text))
+                    .buttonStyle(PillButtonStyle(fill: look.bar))
                     .keyboardShortcut(.cancelAction)
-                Button("Add task", action: save)
-                    .buttonStyle(PillButtonStyle(fill: Theme.accent, label: Theme.background))
+                Button(isNew ? "Add task" : "Save", action: save)
+                    .buttonStyle(PillButtonStyle(fill: look.onBackground.accent))
                     .keyboardShortcut(.defaultAction)
                     .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
         }
         .padding(22)
-        .frame(width: 320)
-        .background(Theme.background)
-        .foregroundStyle(Theme.text)
-        .font(Theme.body)
-        .tint(Theme.accent)
-        .preferredColorScheme(.dark)
+        .frame(width: 330 * max(1, look.scale))
+        .themed(look)
         .onAppear { isTitleFocused = true }
     }
 
     private func chip(_ name: String, date: Date) -> some View {
         let isSelected = Calendar.current.isDate(dueDate, inSameDayAs: date)
+        let look = model.appearance
         return Button(name) { dueDate = date }
-            .buttonStyle(.plain)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .foregroundStyle(isSelected ? Theme.background : Theme.text)
-            .background(isSelected ? Theme.accent : Theme.card, in: Capsule())
+            .buttonStyle(PillButtonStyle(fill: isSelected ? look.onBackground.accent : look.bar))
             .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -76,32 +104,26 @@ struct AddTaskSheet: View {
     }
 
     private func save() {
-        if model.add(title: title, dueDate: dueDate) {
-            dismiss()
+        let saved = switch editor {
+        case .new: model.add(title: title, dueDate: dueDate)
+        case .edit(let task): model.edit(task, title: title, dueDate: dueDate)
         }
+        if saved { dismiss() }
     }
 }
 
-/// Standard macOS buttons use the system accent color, so the sheet draws its own.
-private struct PillButtonStyle: ButtonStyle {
+/// Standard macOS buttons use the system accent color, so the app draws its own.
+struct PillButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
     let fill: Color
-    let label: Color
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .padding(.horizontal, 14)
+            .lineLimit(1)
+            .padding(.horizontal, 13)
             .padding(.vertical, 6)
-            .foregroundStyle(label)
+            .foregroundStyle(Palette(on: fill).text)
             .background(fill, in: Capsule())
             .opacity(!isEnabled ? 0.5 : configuration.isPressed ? 0.8 : 1)
-    }
-}
-
-extension View {
-    func themedField() -> some View {
-        padding(.horizontal, 12)
-            .padding(.vertical, 9)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous))
     }
 }

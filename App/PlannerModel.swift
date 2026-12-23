@@ -6,7 +6,9 @@ import Combine
 final class PlannerModel: ObservableObject {
     @Published private(set) var tasks: [TodoTask] = []
     @Published private(set) var now = Date.now
-    @Published var isAddingTask = false
+    @Published var appearance: Appearance
+    /// The sheet that's open, if any.
+    @Published var editor: TaskEditor?
     @Published var errorMessage: String?
 
     private let store: TaskStore
@@ -15,8 +17,17 @@ final class PlannerModel: ObservableObject {
 
     init(store: TaskStore = .shared) {
         self.store = store
+        appearance = store.loadAppearance()
         reload()
         watchFolder()
+
+        // Wait for a pause before saving, since dragging in the color window sends many changes.
+        $appearance
+            .dropFirst()
+            .removeDuplicates()
+            .debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)
+            .sink { [weak self] appearance in self?.save(appearance) }
+            .store(in: &cancellables)
 
         // Regroup when the day or time zone changes, and catch up when the app comes forward.
         let names: [Notification.Name] = [
@@ -36,12 +47,21 @@ final class PlannerModel: ObservableObject {
         sections.first { $0.group == .today }?.tasks ?? []
     }
 
-    var completedTasks: [TodoTask] {
-        tasks.filter(\.isCompleted)
-            .sorted { ($0.completedAt ?? .distantPast) > ($1.completedAt ?? .distantPast) }
+    /// Completed tasks due today or later, soonest first.
+    var upcomingCompletedTasks: [TodoTask] {
+        let today = Calendar.current.startOfDay(for: now)
+        return tasks.filter { $0.isCompleted && $0.dueDate >= today }
+            .sorted { ($0.dueDate, $0.title.localizedLowercase) < ($1.dueDate, $1.title.localizedLowercase) }
     }
 
+    var completedCount: Int { tasks.filter(\.isCompleted).count }
+
     // MARK: Actions
+
+    /// Opens the "New task" sheet, unless a sheet with unsaved changes is already open.
+    func startAdding() {
+        if editor == nil { editor = .new }
+    }
 
     /// Returns false if the title is blank or saving failed, so the caller can keep the text.
     @discardableResult
@@ -49,6 +69,13 @@ final class PlannerModel: ObservableObject {
         let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty else { return false }
         return perform { try store.add(title: title, dueDate: dueDate) }
+    }
+
+    /// Like `add`, returns false if the title is blank or saving failed.
+    func edit(_ task: TodoTask, title: String, dueDate: Date) -> Bool {
+        let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty else { return false }
+        return perform { try store.edit(id: task.id, title: title, dueDate: dueDate) }
     }
 
     func setCompleted(_ completed: Bool, _ task: TodoTask) {
@@ -61,6 +88,14 @@ final class PlannerModel: ObservableObject {
 
     func clearCompleted() {
         perform { try store.clearCompleted() }
+    }
+
+    private func save(_ appearance: Appearance) {
+        do {
+            try store.save(appearance)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 
     @discardableResult

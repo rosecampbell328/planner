@@ -56,9 +56,11 @@ If the widget looks gray when other windows are in front, set **System Settings 
 
 ## Change the look
 
-Every color, font and corner radius is in [`Shared/Theme.swift`](Shared/Theme.swift). The app, widget and menu bar all follow.
+Click **…** in the Planner window to change the background color, task bar color, font and font size, or to show completed tasks. The widget follows your background color and font, but keeps its own text size so its rows fit.
 
-Press **⌘R** in Xcode to preview a change. To rebuild and update the copy in **Applications**, run:
+The starting look and the swatches on offer are in [`Shared/Theme.swift`](Shared/Theme.swift). Anything you've picked in the **…** menu is used instead, until you click **Reset look**.
+
+Press **⌘R** in Xcode to preview a change to the code. To rebuild and update the copy in **Applications**, run:
 
 ```bash
 ~/planner/install.sh
@@ -68,7 +70,7 @@ Press **⌘R** in Xcode to preview a change. To rebuild and update the copy in *
 
 | Folder | What's inside |
 | --- | --- |
-| `App/` | Main window, "New task" sheet, menu bar item |
+| `App/` | Main window, task sheet, options menu, menu bar item |
 | `Widget/` | The desktop widget |
 | `Shared/` | Task model, JSON store, grouping, theme, checkbox intent (compiled into both) |
 | `Config/` | Bundle ID, App Group and signing settings |
