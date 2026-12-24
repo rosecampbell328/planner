@@ -19,8 +19,8 @@ struct CompleteTaskIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        if let id = UUID(uuidString: taskID) {
-            try TaskStore.shared.setCompleted(true, id: id)
+        if let id = UUID(uuidString: taskID), try TaskStore.shared.setCompleted(true, id: id) {
+            await CompletionSound.playFromWidget()
         }
         return .result()
     }

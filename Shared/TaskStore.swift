@@ -24,12 +24,11 @@ struct TaskStore {
 
     let directory: URL?
 
-    /// The App Group ID comes from APP_GROUP_ID in Config/Base.xcconfig, by way of Info.plist.
+    /// Comes from APP_GROUP_ID in Config/Base.xcconfig, by way of Info.plist.
+    static let appGroupID = Bundle.main.object(forInfoDictionaryKey: "AppGroupIdentifier") as? String
+
     private static var appGroupDirectory: URL? {
-        guard let id = Bundle.main.object(forInfoDictionaryKey: "AppGroupIdentifier") as? String else {
-            return nil
-        }
-        return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: id)
+        appGroupID.flatMap(FileManager.default.containerURL(forSecurityApplicationGroupIdentifier:))
     }
 
     // MARK: Reading
@@ -60,12 +59,17 @@ struct TaskStore {
         }
     }
 
-    func setCompleted(_ completed: Bool, id: UUID) throws {
+    /// Returns whether that changed anything.
+    @discardableResult
+    func setCompleted(_ completed: Bool, id: UUID) throws -> Bool {
+        var changed = false
         try update { tasks in
             guard let index = tasks.firstIndex(where: { $0.id == id }),
                   tasks[index].isCompleted != completed else { return }
             tasks[index].completedAt = completed ? .now : nil
+            changed = true
         }
+        return changed
     }
 
     func delete(id: UUID) throws {

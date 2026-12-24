@@ -5,8 +5,8 @@ import SwiftUI
 struct OptionsPopover: View {
     @EnvironmentObject private var model: PlannerModel
     @AppStorage("showsCompleted") private var showsCompleted = false
-    @AppStorage(CompletionSound.isOnKey) private var playsSound = true
-    @AppStorage(CompletionSound.choiceKey) private var sound = CompletionSound.standard
+    @AppStorage(CompletionSound.isOnKey, store: CompletionSound.settings) private var playsSound = true
+    @AppStorage(CompletionSound.choiceKey, store: CompletionSound.settings) private var sound = CompletionSound.standard
     @State private var isConfirmingClear = false
 
     var body: some View {
