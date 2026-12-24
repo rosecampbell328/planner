@@ -25,7 +25,7 @@ enum CompletionSound: String, CaseIterable, Identifiable {
     ]
     static let builtIn: [Self] = [.glass, .ping, .hero, .tink, .pop, .purr]
 
-    static let standard = Self.glass
+    static let standard = Self.musicBox
     static let isOnKey = "playsCompletionSound"
     static let choiceKey = "completionSound"
 
