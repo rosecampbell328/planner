@@ -88,10 +88,10 @@ struct ContentView: View {
 
     private var emptyState: some View {
         VStack(spacing: 10) {
-            Image(systemName: "cup.and.saucer.fill")
+            Image(systemName: "sun.max.fill")
                 .font(.system(size: 34))
                 .foregroundStyle(look.onBackground.accent)
-            Text("Nothing planned. Time for tea!")
+            Text("Nothing to do. Enjoy it!")
                 .foregroundStyle(look.onBackground.muted)
         }
         .frame(maxWidth: .infinity)

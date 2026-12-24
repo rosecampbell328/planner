@@ -42,7 +42,7 @@ struct PlannerWidgetView: View {
                     if entry.tasks == nil {
                         message("Couldn't load your tasks. Open Planner to see why.", icon: "exclamationmark.triangle")
                     } else if sections.isEmpty {
-                        message("All done. Time for tea!", icon: "cup.and.saucer.fill")
+                        message("Nothing to do. Enjoy it!", icon: "sun.max.fill")
                     } else {
                         list(pages[page])
                     }
