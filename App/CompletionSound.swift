@@ -1,16 +1,45 @@
 import AppKit
 
-/// The ding when a task is checked off, in the app or on the widget. The app plays it
+/// The sound when a task is checked off, in the app or on the widget. The app plays it
 /// for both, so the widget is silent while the app isn't running.
-enum CompletionSound {
-    static let settingKey = "playsCompletionSound"
+///
+/// Each name is a file in App/Sounds, or a sound that comes with macOS.
+enum CompletionSound: String, CaseIterable, Identifiable {
+    case littleBell = "Little Bell"
+    case deskBell = "Desk Bell"
+    case twoNoteChime = "Two-Note Chime"
+    case musicBox = "Music Box"
+    case windChimes = "Wind Chimes"
+    case jingleBells = "Jingle Bells"
+    case churchBell = "Church Bell"
 
-    /// Any sound in /System/Library/Sounds, such as Glass, Ping, Hero or Tink.
-    private static let sound = NSSound(named: "Glass")
+    case glass = "Glass"
+    case ping = "Ping"
+    case hero = "Hero"
+    case tink = "Tink"
+    case pop = "Pop"
+    case purr = "Purr"
 
+    static let bells: [Self] = [
+        .littleBell, .deskBell, .twoNoteChime, .musicBox, .windChimes, .jingleBells, .churchBell,
+    ]
+    static let builtIn: [Self] = [.glass, .ping, .hero, .tink, .pop, .purr]
+
+    static let standard = Self.glass
+    static let isOnKey = "playsCompletionSound"
+    static let choiceKey = "completionSound"
+
+    private static var playing: NSSound?
+
+    var id: String { rawValue }
+
+    /// Plays the chosen sound, unless sounds are switched off.
     static func play() {
-        guard UserDefaults.standard.object(forKey: settingKey) as? Bool ?? true else { return }
-        sound?.stop() // Starts over when several tasks are checked off quickly.
-        sound?.play()
+        let settings = UserDefaults.standard
+        guard settings.object(forKey: isOnKey) as? Bool ?? true else { return }
+        let choice = settings.string(forKey: choiceKey).flatMap(Self.init(rawValue:)) ?? standard
+        playing?.stop() // Starts over when several tasks are checked off quickly.
+        playing = NSSound(named: choice.rawValue)
+        playing?.play()
     }
 }

@@ -5,7 +5,8 @@ import SwiftUI
 struct OptionsPopover: View {
     @EnvironmentObject private var model: PlannerModel
     @AppStorage("showsCompleted") private var showsCompleted = false
-    @AppStorage(CompletionSound.settingKey) private var playsSound = true
+    @AppStorage(CompletionSound.isOnKey) private var playsSound = true
+    @AppStorage(CompletionSound.choiceKey) private var sound = CompletionSound.standard
     @State private var isConfirmingClear = false
 
     var body: some View {
@@ -57,12 +58,30 @@ struct OptionsPopover: View {
             }
 
             Toggle(isOn: $playsSound) {
-                Text("Ding when a task is done")
+                Text("Sound when a task is done")
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .toggleStyle(.switch)
             .controlSize(.small)
             .onChange(of: playsSound) { CompletionSound.play() } // Silent when switched off.
+
+            HStack {
+                Text("Sound")
+                Spacer()
+                Picker("Sound", selection: $sound) {
+                    Section("Bells") {
+                        ForEach(CompletionSound.bells) { Text($0.rawValue).tag($0) }
+                    }
+                    Section("From macOS") {
+                        ForEach(CompletionSound.builtIn) { Text($0.rawValue).tag($0) }
+                    }
+                }
+                .labelsHidden()
+                .fixedSize()
+                .onChange(of: sound) { CompletionSound.play() }
+            }
+            .disabled(!playsSound)
+            .opacity(playsSound ? 1 : 0.5)
 
             Divider()
 
