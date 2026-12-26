@@ -1,11 +1,14 @@
 import AppIntents
 import Foundation
 
-/// Runs when a checkbox is clicked on the widget, without opening the app.
+/// Runs when a checkbox is clicked on the widget.
+///
+/// As an `AudioPlaybackIntent` it runs in the app rather than the widget, which can't make
+/// sounds. If the app isn't running, macOS starts it in the background.
 ///
 /// It marks the task done rather than toggling it, so a second click on a widget
 /// that hasn't redrawn yet can't bring the task back.
-struct CompleteTaskIntent: AppIntent {
+struct CompleteTaskIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Complete Task"
     static let isDiscoverable = false
 
@@ -20,7 +23,7 @@ struct CompleteTaskIntent: AppIntent {
 
     func perform() async throws -> some IntentResult {
         if let id = UUID(uuidString: taskID), try TaskStore.shared.setCompleted(true, id: id) {
-            await CompletionSound.playFromWidget()
+            await CompletionSound.play()
         }
         return .result()
     }

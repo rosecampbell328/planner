@@ -1,11 +1,11 @@
-"""Makes the bell sounds in Shared/Sounds. Needs numpy. Run: python3 Design/make_sounds.py"""
+"""Makes the bell sounds in App/Sounds. Needs numpy. Run: python3 Design/make_sounds.py"""
 import wave
 from pathlib import Path
 
 import numpy as np
 
 RATE = 44100
-OUT = Path(__file__).resolve().parent.parent / "Shared" / "Sounds"
+OUT = Path(__file__).resolve().parent.parent / "App" / "Sounds"
 
 # Each overtone is (pitch relative to the note, loudness, how long it rings relative to the note).
 HAND_BELL = [(1, 1, 1), (2, 0.55, 0.7), (3, 0.3, 0.45), (4.2, 0.15, 0.3), (5.4, 0.08, 0.2)]
